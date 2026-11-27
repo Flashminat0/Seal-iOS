@@ -1,0 +1,76 @@
+name: Seal
+options:
+  bundleIdPrefix: com.flashminat0
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "0.2.0"
+    CURRENT_PROJECT_VERSION: "2"
+targets:
+  Seal:
+    type: application
+    platform: iOS
+    sources:
+      - path: Seal/App
+      - path: Seal/Bridge
+      - path: Seal/Assets.xcassets
+    dependencies:
+      - framework: vendor/python-ios/Python.xcframework
+        embed: true
+      - target: SealShare
+    info:
+      path: Seal/Info.plist
+      properties:
+        CFBundleDisplayName: Seal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSPhotoLibraryAddUsageDescription: Seal saves the videos you download to Photos.
+        NSPhotoLibraryUsageDescription: Seal saves your downloads into a Seal album in Photos, and later splits videos you pick there.
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.flashminat0.seal
+            CFBundleURLSchemes: [seal]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.flashminat0.seal
+        PRODUCT_NAME: Seal
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_OBJC_BRIDGING_HEADER: Seal/Bridge/Seal-Bridging-Header.h
+        ENABLE_USER_SCRIPT_SANDBOXING: NO
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_STYLE: Automatic
+    postBuildScripts:
+      - name: Install Python, yt-dlp and Seal code
+        script: bash "$PROJECT_DIR/scripts/install_python.sh"
+        basedOnDependencyAnalysis: false
+  SealShare:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: ShareExtension
+    info:
+      path: ShareExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Seal
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.share-services
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShareViewController
+          NSExtensionAttributes:
+            NSExtensionActivationRule:
+              NSExtensionActivationSupportsWebURLWithMaxCount: 1
+              NSExtensionActivationSupportsText: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.flashminat0.seal.share
+        PRODUCT_NAME: SealShare
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Automatic
